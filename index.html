@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173b67">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<title>Moyenne DZ — Élèves & enseignants</title>
+<style>
+:root{--navy:#173b67;--blue:#28619b;--green:#16845d;--bg:#f3f6fa;--ink:#172638;--muted:#66778b;--line:#dce4ed;--gold:#d8b75f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
+header{background:linear-gradient(135deg,#173b67,#28619b);color:#fff;text-align:center;padding:25px 15px 27px;border-bottom:4px solid var(--gold)}
+.logo{font-weight:800;letter-spacing:2px;font-size:13px;color:#c8e8d8}h1{font-size:27px;margin:10px 0 6px}header p{margin:0;color:#e0eaf5;font-size:13px;line-height:1.5}
+main{max-width:980px;margin:18px auto 35px;padding:0 14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.tab{border:1px solid var(--line);background:white;color:var(--navy);font-weight:700;border-radius:11px;padding:14px 10px;cursor:pointer;font-size:15px}
+.tab.active{background:var(--navy);color:white;border-color:var(--navy)}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 7px 22px #173b670b}
+h2{font-size:19px;color:var(--navy);margin:0 0 6px}.desc{font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 17px}
+label{font-size:12px;font-weight:700;color:#40536a;display:block;margin-bottom:6px}
+input,select{width:100%;min-width:0;border:1px solid #cfd9e4;border-radius:8px;padding:11px 10px;font-size:14px;background:white;color:var(--ink)}
+input:focus,select:focus{outline:2px solid #c7ddcf;border-color:#78ad91}
+.fieldgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+button{cursor:pointer}.primary{border:0;background:var(--navy);color:white;font-weight:700;padding:12px 15px;border-radius:9px}.secondary{border:0;background:#eaf3ee;color:#176744;font-weight:700;padding:11px 13px;border-radius:9px}.light{border:0;background:#eef2f7;color:#46586e;font-weight:700;padding:11px 13px;border-radius:9px}.danger{border:0;background:#fff0f0;color:#ad3434;border-radius:8px;padding:8px 10px}
+.rowactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.result{margin-top:16px;background:#eff7f2;border:1px solid #cce4d5;border-radius:12px;padding:15px;text-align:center}
+.result small{font-size:11px;color:#527461}.avg{font-size:34px;font-weight:800;color:#176744;margin:4px 0}.status{font-size:13px;color:#245c40;font-weight:700}
+.hidden{display:none!important}
+.subject-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.subject-item{display:grid;grid-template-columns:1fr 75px 34px;gap:6px;align-items:center}
+.subject-item button{height:38px}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:17px 0 10px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin-top:13px}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th{background:#f4f7fa;color:#53667c;text-align:left;font-size:12px;padding:10px 8px;white-space:nowrap}
+td{border-top:1px solid #e9eef3;padding:7px 6px;font-size:13px}
+td input{padding:9px 7px;min-width:64px}
+td.namecell input{min-width:140px}
+.badge{display:inline-block;border-radius:20px;padding:5px 9px;background:#edf4f9;color:#24558d;font-size:11px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:13px}
+.stat{background:#f4f7fa;border:1px solid var(--line);padding:11px;border-radius:9px}
+.stat span{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.stat strong{font-size:17px;color:var(--navy)}
+.note{font-size:11px;line-height:1.5;color:var(--muted);margin:14px 2px 0}
+.empty{color:var(--muted);font-size:13px;padding:15px;text-align:center}
+footer{text-align:center;color:#8793a1;font-size:11px;padding:0 14px 25px}
+@media(max-width:600px){h1{font-size:23px}.card{padding:14px}.fieldgrid{grid-template-columns:1fr}.subject-list{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr}.tab{font-size:13px;padding:12px 5px}.sectionhead{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="logo">MOYENNE DZ</div><h1>Suivre les progrès, réussir ensemble</h1><p>Un outil simple pour les élèves et les enseignants</p></header>
+<main>
+ <div class="tabs">
+  <button class="tab active" id="studentTab" onclick="showView('student')">🎓 Espace Élève</button>
+  <button class="tab" id="teacherTab" onclick="showView('teacher')">📚 Espace Enseignant</button>
+ </div>
+
+ <section id="studentView" class="card">
+  <h2>Calculer ma moyenne</h2>
+  <p class="desc">Ajoute tes matières, tes notes sur 20 et les coefficients. Le calcul se met à jour automatiquement.</p>
+  <div class="sectionhead"><strong>Mes matières</strong><span class="badge">Calcul personnel</span></div>
+  <div id="studentSubjects"></div>
+  <div class="rowactions"><button class="secondary" onclick="addStudentSubject()">＋ Ajouter une matière</button><button class="light" onclick="resetStudent()">Réinitialiser</button></div>
+  <div class="result"><small>MA MOYENNE GÉNÉRALE</small><div class="avg" id="studentAvg">— / 20</div><div class="status" id="studentStatus">Saisis tes notes pour commencer</div></div>
+  <p class="note">La moyenne est calculée selon les coefficients saisis. Vérifie les règles appliquées par ton établissement. Les notes de cet espace ne sont pas transmises à un enseignant.</p>
+ </section>
+
+ <section id="teacherView" class="card hidden">
+  <h2>Gestion de ma classe</h2>
+  <p class="desc">Crée une liste d'élèves, définis les matières et coefficients, puis saisis les notes. Les données sont enregistrées dans ce navigateur sur cet appareil.</p>
+  <div class="fieldgrid">
+   <div><label for="className">Nom de la classe</label><input id="className" placeholder="Ex. 2AS Sciences"></div>
+   <div><label for="teacherName">Nom de l'enseignant (facultatif)</label><input id="teacherName" placeholder="Votre nom"></div>
+  </div>
+  <div class="sectionhead"><strong>1. Matières et coefficients</strong></div>
+  <div id="teacherSubjects" class="subject-list"></div>
+  <div class="rowactions"><button class="secondary" onclick="addTeacherSubject()">＋ Ajouter une matière</button></div>
+  <div class="sectionhead"><strong>2. Liste des élèves et notes</strong></div>
+  <div class="fieldgrid">
+   <div><label for="newStudent">Nom et prénom de l'élève</label><input id="newStudent" placeholder="Ex. Amine B."></div>
+   <div style="display:flex;align-items:end"><button class="primary" style="width:100%" onclick="addTeacherStudent()">＋ Ajouter l'élève</button></div>
+  </div>
+  <div class="rowactions"><button class="light" onclick="exportCSV()">Exporter les résultats (CSV)</button><button class="light" onclick="saveTeacher()">Enregistrer</button><button class="danger" onclick="clearTeacher()">Effacer la classe</button></div>
+  <div id="teacherTable"></div>
+  <div class="stats">
+   <div class="stat"><span>Nombre d'élèves</span><strong id="studentCount">0</strong></div>
+   <div class="stat"><span>Moyenne de la classe</span><strong id="classAverage">—</strong></div>
+   <div class="stat"><span>Moyennes ≥ 10</span><strong id="passedCount">0</strong></div>
+  </div>
+  <p class="note">Important : cette version est un prototype local. Les données restent sur le navigateur et l'appareil utilisés. Elles ne sont pas partagées entre plusieurs enseignants ou appareils. Évitez d'y saisir des informations sensibles concernant les élèves.</p>
+ </section>
+</main>
+<footer>MOYENNE DZ • Prototype gratuit</footer>
+<script>
+const $=id=>document.getElementById(id);
+function showView(which){
+ $('studentView').classList.toggle('hidden',which!=='student');$('teacherView').classList.toggle('hidden',which!=='teacher');
+ $('studentTab').classList.toggle('active',which==='student');$('teacherTab').classList.toggle('active',which==='teacher');
+}
+let studentSubjects=[{name:'Mathématiques',note:'',coef:3},{name:'Français',note:'',coef:2},{name:'Sciences',note:'',coef:2},{name:'Histoire-Géo',note:'',coef:1},{name:'Anglais',note:'',coef:1}];
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderStudent(){
+ $('studentSubjects').innerHTML=studentSubjects.map((s,i)=>`<div class="subject-item"><input aria-label="Matière" placeholder="Matière" value="${esc(s.name)}" oninput="studentSubjects[${i}].name=this.value"><input aria-label="Note sur 20" type="number" min="0" max="20" step=".25" placeholder="Note" value="${s.note}" oninput="studentSubjects[${i}].note=this.value;calcStudent()"><button class="danger" aria-label="Supprimer" onclick="studentSubjects.splice(${i},1);renderStudent()">×</button><div style="grid-column:2;display:flex;align-items:center;gap:4px"><label style="margin:0;white-space:nowrap">Coef.</label><input aria-label="Coefficient" type="number" min=".01" step=".5" value="${s.coef}" oninput="studentSubjects[${i}].coef=this.value;calcStudent()"></div></div>`).join('');
+ calcStudent();
+}
+function addStudentSubject(){studentSubjects.push({name:'',note:'',coef:1});renderStudent()}
+function calcStudent(){
+ let sum=0,coefs=0,bad=false;
+ studentSubjects.forEach(s=>{if(s.note!==''){let n=Number(s.note),c=Number(s.coef);if(!Number.isFinite(n)||n<0||n>20||!Number.isFinite(c)||c<=0)bad=true;else{sum+=n*c;coefs+=c}}});
+ if(bad){$('studentAvg').textContent='— / 20';$('studentStatus').textContent='Vérifie les notes et les coefficients.'}
+ else if(!coefs){$('studentAvg').textContent='— / 20';$('studentStatus').textContent='Saisis tes notes pour commencer'}
+ else{let a=sum/coefs;$('studentAvg').textContent=a.toFixed(2).replace('.',',')+' / 20';$('studentStatus').textContent=a>=10?'Bravo ! Tu as la moyenne.':'Continue tes efforts, tu peux progresser !'}
+}
+function resetStudent(){studentSubjects=[{name:'',note:'',coef:1},{name:'',note:'',coef:1},{name:'',note:'',coef:1}];renderStudent()}
+
+let teacher={className:'',teacherName:'',subjects:[{name:'Mathématiques',coef:3},{name:'Français',coef:2},{name:'Sciences',coef:2}],students:[]};
+function saveTeacher(silent=false){teacher.className=$('className').value;teacher.teacherName=$('teacherName').value;try{localStorage.setItem('moyenneDZTeacher',JSON.stringify(teacher));if(!silent)alert('Classe enregistrée sur cet appareil.')}catch(e){if(!silent)alert("Enregistrement impossible sur ce navigateur.")}}
+function loadTeacher(){try{let v=JSON.parse(localStorage.getItem('moyenneDZTeacher'));if(v&&Array.isArray(v.subjects)&&Array.isArray(v.students))teacher=v}catch(e){}$('className').value=teacher.className||'';$('teacherName').value=teacher.teacherName||'';renderTeacher()}
+function addTeacherSubject(){teacher.subjects.push({name:'Nouvelle matière',coef:1});renderTeacher();saveTeacher(true)}
+function addTeacherStudent(){let name=$('newStudent').value.trim();if(!name){alert("Saisis le nom de l'élève.");return}teacher.students.push({name,marks:teacher.subjects.map(()=> '')});$('newStudent').value='';renderTeacher();saveTeacher(true)}
+function averageFor(st){let sum=0,co=0;teacher.subjects.forEach((s,i)=>{let raw=st.marks[i],n=Number(raw),c=Number(s.coef);if(raw!==''&&Number.isFinite(n)&&n>=0&&n<=20&&Number.isFinite(c)&&c>0){sum+=n*c;co+=c}});return co?sum/co:null}
+function renderTeacher(){
+ $('teacherSubjects').innerHTML=teacher.subjects.map((s,i)=>`<div class="subject-item"><input aria-label="Nom matière" value="${esc(s.name)}" oninput="teacher.subjects[${i}].name=this.value;renderTeacherTable();saveTeacher(true)"><input aria-label="Coefficient" type="number" min=".01" step=".5" value="${s.coef}" oninput="teacher.subjects[${i}].coef=this.value;renderTeacherTable();updateStats();saveTeacher(true)"><button class="danger" onclick="if(teacher.subjects.length>1){teacher.subjects.splice(${i},1);teacher.students.forEach(s=>s.marks.splice(${i},1));renderTeacher();saveTeacher(true)}else alert('Gardez au moins une matière.')" aria-label="Supprimer matière">×</button></div>`).join('');
+ teacher.students.forEach(st=>{while(st.marks.length<teacher.subjects.length)st.marks.push('');if(st.marks.length>teacher.subjects.length)st.marks.length=teacher.subjects.length});
+ renderTeacherTable();updateStats();
+}
+function renderTeacherTable(){
+ if(!teacher.students.length){$('teacherTable').innerHTML='<div class="empty">Aucun élève pour le moment. Ajoute le premier élève ci-dessus.</div>';return}
+ let head=teacher.subjects.map(s=>`<th>${esc(s.name||'Matière')}<br><span style="font-weight:400">Coef. ${esc(s.coef)}</span></th>`).join('');
+ let rows=teacher.students.map((st,si)=>`<tr><td class="namecell"><input aria-label="Nom élève" value="${esc(st.name)}" onchange="teacher.students[${si}].name=this.value;saveTeacher(true)"></td>${teacher.subjects.map((s,mi)=>`<td><input aria-label="Note ${esc(s.name)}" type="number" min="0" max="20" step=".25" placeholder="—" value="${st.marks[mi]??''}" oninput="teacher.students[${si}].marks[${mi}]=this.value;updateStats();saveTeacher(true)"></td>`).join('')}<td><strong id="avg${si}">${averageFor(st)===null?'—':averageFor(st).toFixed(2).replace('.',',')}</strong></td><td><button class="danger" onclick="teacher.students.splice(${si},1);renderTeacher();saveTeacher(true)">×</button></td></tr>`).join('');
+ $('teacherTable').innerHTML=`<div class="tablewrap"><table><thead><tr><th>Élève</th>${head}<th>Moyenne</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function updateStats(){
+ let vals=teacher.students.map(averageFor).filter(v=>v!==null);
+ $('studentCount').textContent=teacher.students.length;
+ $('classAverage').textContent=vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2).replace('.',',')+'/20':'—';
+ $('passedCount').textContent=vals.filter(v=>v>=10).length;
+ teacher.students.forEach((st,i)=>{let el=$('avg'+i),a=averageFor(st);if(el)el.textContent=a===null?'—':a.toFixed(2).replace('.',',')});
+}
+function exportCSV(){
+ if(!teacher.students.length){alert('Ajoute au moins un élève.');return}
+ let lines=[['Élève',...teacher.subjects.map(s=>s.name+' (coef '+s.coef+')'),'Moyenne']];
+ teacher.students.forEach(st=>lines.push([st.name,...st.marks,averageFor(st)===null?'':averageFor(st).toFixed(2)]));
+ let csv='\ufeff'+lines.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\r\n');
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='resultats-classe.csv';a.click();URL.revokeObjectURL(a.href);
+}
+function clearTeacher(){if(!confirm('Effacer la liste des élèves et les matières de cette classe sur cet appareil ?'))return;teacher={className:'',teacherName:'',subjects:[{name:'Mathématiques',coef:3},{name:'Français',coef:2},{name:'Sciences',coef:2}],students:[]};localStorage.removeItem('moyenneDZTeacher');$('className').value='';$('teacherName').value='';renderTeacher()}
+renderStudent();loadTeacher();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body></html>
